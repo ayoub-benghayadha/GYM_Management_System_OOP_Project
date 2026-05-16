@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Members - Gym Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-users me-2"></i>
+                Members
+            </h1>
+            <a href="{{ url_for('add_member') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add New Member
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if members %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Gender</th>
+                                    <th>Date of Birth</th>
+                                    <th>Membership Plan</th>
+                                    <th>Join Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                <tr>
+                                    <td>{{ member.MemberID }}</td>
+                                    <td>{{ member.FirstName }} {{ member.LastName }}</td>
+                                    <td>{{ member.Email }}</td>
+                                    <td>{{ member.PhoneNumber or 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'primary' if member.Gender == 'Male' else 'info' }}">
+                                            {{ member.Gender }}
+                                        </span>
+                                    </td>
+                                    <td>{{ member.DateOfBirth }}</td>
+                                    <td>
+                                        {% if member.PlanName %}
+                                            <span class="badge bg-success">{{ member.PlanName }}</span>
+                                            <small class="text-muted d-block">${{ "%.2f"|format(member.Price) }}</small>
+                                        {% else %}
+                                            <span class="badge bg-warning">No Plan</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ member.JoinDate }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-info" onclick="viewMember({{ member.MemberID }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <a href="{{ url_for('edit_member', member_id=member.MemberID) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" onclick="deleteMember({{ member.MemberID }}, '{{ member.FirstName }} {{ member.LastName }}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Members Found</h4>
+                        <p class="text-muted">Start by adding your first member to the system.</p>
+                        <a href="{{ url_for('add_member') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Member
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Member Details Modal -->
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Member Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="memberModalBody">
+                <!-- Member details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewMember(memberId) {
+    fetch(`/api/member/${memberId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error loading member details');
+                return;
+            }
+            
+            const modalBody = document.getElementById('memberModalBody');
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Personal Information</h6>
+                        <p><strong>Name:</strong> ${data.FirstName} ${data.LastName}</p>
+                        <p><strong>Email:</strong> ${data.Email}</p>
+                        <p><strong>Phone:</strong> ${data.PhoneNumber || 'N/A'}</p>
+                        <p><strong>Gender:</strong> ${data.Gender}</p>
+                        <p><strong>Date of Birth:</strong> ${data.DateOfBirth}</p>
+                        <p><strong>Join Date:</strong> ${data.JoinDate}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Membership Information</h6>
+                        <p><strong>Plan:</strong> ${data.PlanName || 'No Plan'}</p>
+                        <p><strong>Price:</strong> $${data.Price ? data.Price.toFixed(2) : 'N/A'}</p>
+                        <p><strong>Member ID:</strong> ${data.MemberID}</p>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('memberModal'));
+            modal.show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading member details');
+        });
+}
+
+function deleteMember(memberId, memberName) {
+    if (confirm(`Are you sure you want to delete member "${memberName}"? This action cannot be undone.`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/members/delete/${memberId}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

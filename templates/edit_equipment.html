@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Equipment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tools"></i> Edit Equipment</h3>
+                </div>
+                <div class="card-body">
+                    <form id="equipmentForm" method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Equipment Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ equipment.Name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-control" id="category" name="category">
+                                <option value="">Select Category</option>
+                                <option value="Cardio" {% if equipment.Category == 'Cardio' %}selected{% endif %}>Cardio</option>
+                                <option value="Strength" {% if equipment.Category == 'Strength' %}selected{% endif %}>Strength</option>
+                                <option value="Free Weights" {% if equipment.Category == 'Free Weights' %}selected{% endif %}>Free Weights</option>
+                                <option value="Functional" {% if equipment.Category == 'Functional' %}selected{% endif %}>Functional</option>
+                                <option value="Other" {% if equipment.Category == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="purchase_date" class="form-label">Purchase Date</label>
+                            <input type="date" class="form-control" id="purchase_date" name="purchase_date" value="{{ equipment.PurchaseDate or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status *</label>
+                            <select class="form-control" id="status" name="status" required>
+                                <option value="">Select Status</option>
+                                <option value="Active" {% if equipment.Status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Maintenance" {% if equipment.Status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                                <option value="Retired" {% if equipment.Status == 'Retired' %}selected{% endif %}>Retired</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('equipment') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="updateBtn" class="btn btn-success">Update Equipment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('name', document.getElementById('name').value);
+        formData.append('category', document.getElementById('category').value);
+        formData.append('purchase_date', document.getElementById('purchase_date').value);
+        formData.append('status', document.getElementById('status').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating equipment: ' + error.message);
+            updateBtn.innerHTML = 'Update Equipment';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

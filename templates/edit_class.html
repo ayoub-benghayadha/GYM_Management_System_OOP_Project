@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Class{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-dumbbell"></i> Edit Class</h3>
+                </div>
+                <div class="card-body">
+                    <form id="classForm" method="POST">
+                        <div class="mb-3">
+                            <label for="class_name" class="form-label">Class Name *</label>
+                            <input type="text" class="form-control" id="class_name" name="class_name" value="{{ fitness_class.ClassName }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="trainer_id" class="form-label">Trainer</label>
+                            <select class="form-control" id="trainer_id" name="trainer_id">
+                                <option value="">Select Trainer (Optional)</option>
+                                {% for trainer in trainers %}
+                                <option value="{{ trainer.TrainerID }}" {% if fitness_class.TrainerID == trainer.TrainerID %}selected{% endif %}>{{ trainer.FirstName }} {{ trainer.LastName }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="schedule" class="form-label">Schedule</label>
+                            <input type="text" class="form-control" id="schedule" name="schedule" value="{{ fitness_class.Schedule or '' }}" placeholder="e.g., Mon/Wed/Fri 9:00 AM">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="room_number" class="form-label">Room Number</label>
+                            <input type="text" class="form-control" id="room_number" name="room_number" value="{{ fitness_class.RoomNumber or '' }}" placeholder="e.g., Studio A">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="max_capacity" class="form-label">Max Capacity *</label>
+                            <input type="number" class="form-control" id="max_capacity" name="max_capacity" value="{{ fitness_class.MaxCapacity }}" min="1" required>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('classes') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="updateBtn" class="btn btn-success">Update Class</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('class_name', document.getElementById('class_name').value);
+        formData.append('trainer_id', document.getElementById('trainer_id').value);
+        formData.append('schedule', document.getElementById('schedule').value);
+        formData.append('room_number', document.getElementById('room_number').value);
+        formData.append('max_capacity', document.getElementById('max_capacity').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating class: ' + error.message);
+            updateBtn.innerHTML = 'Update Class';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

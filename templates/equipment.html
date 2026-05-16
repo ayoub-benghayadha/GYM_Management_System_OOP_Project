@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment - Gym Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-tools me-2"></i>
+                Equipment
+            </h1>
+            <a href="{{ url_for('add_equipment') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add New Equipment
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if equipment %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Purchase Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in equipment %}
+                                <tr>
+                                    <td>{{ item.EquipmentID }}</td>
+                                    <td>{{ item.Name }}</td>
+                                    <td>{{ item.Category or 'N/A' }}</td>
+                                    <td>{{ item.PurchaseDate }}</td>
+                                    <td>
+                                        {% if item.Status == 'Active' %}
+                                            <span class="badge bg-success">{{ item.Status }}</span>
+                                        {% elif item.Status == 'Maintenance' %}
+                                            <span class="badge bg-warning">{{ item.Status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ item.Status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ url_for('edit_equipment', equipment_id=item.EquipmentID) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger delete-equipment-btn" data-equipment-id="{{ item.EquipmentID }}" data-equipment-name="{{ item.Name }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Equipment Found</h4>
+                        <p class="text-muted">Start by adding your first equipment to the system.</p>
+                        <a href="{{ url_for('add_equipment') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Equipment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-equipment-btn');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const equipmentId = this.getAttribute('data-equipment-id');
+            const equipmentName = this.getAttribute('data-equipment-name');
+            
+            if (confirm('Are you sure you want to delete equipment ' + equipmentName + '?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/equipment/delete/' + equipmentId;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

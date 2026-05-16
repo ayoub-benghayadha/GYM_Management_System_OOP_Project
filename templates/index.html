@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Gym Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            Dashboard
+        </h1>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card glass" data-metric="members">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="metric-content">
+                        <div class="metric-number" data-target="{{ total_members }}">0</div>
+                        <div class="metric-label">Total Members</div>
+                        <div class="metric-trend">
+                        </div>
+                    </div>
+                    <div class="metric-icon">
+                        <div class="icon-wrapper primary-gradient">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer glass-footer">
+                <a href="{{ url_for('members') }}" class="metric-link">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card glass" data-metric="trainers">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="metric-content">
+                        <div class="metric-number" data-target="{{ total_trainers }}">0</div>
+                        <div class="metric-label">Total Trainers</div>
+                        <div class="metric-trend">
+                        </div>
+                    </div>
+                    <div class="metric-icon">
+                        <div class="icon-wrapper success-gradient">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer glass-footer">
+                <a href="{{ url_for('trainers') }}" class="metric-link">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card glass" data-metric="classes">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="metric-content">
+                        <div class="metric-number" data-target="{{ total_classes }}">0</div>
+                        <div class="metric-label">Fitness Classes</div>
+                        <div class="metric-trend">
+                        </div>
+                    </div>
+                    <div class="metric-icon">
+                        <div class="icon-wrapper accent-gradient">
+                            <i class="fas fa-running"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer glass-footer">
+                <a href="{{ url_for('classes') }}" class="metric-link">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card glass" data-metric="maintenance">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="metric-content">
+                        <div class="metric-number" data-target="{{ equipment_maintenance }}">0</div>
+                        <div class="metric-label">Equipment in Maintenance</div>
+                        <div class="metric-trend">
+                        </div>
+                    </div>
+                    <div class="metric-icon">
+                        <div class="icon-wrapper warning-gradient">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer glass-footer">
+                <a href="{{ url_for('equipment') }}" class="metric-link">
+                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Recent Members
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_members %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Join Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in recent_members %}
+                                <tr>
+                                    <td>{{ member.FirstName }} {{ member.LastName }}</td>
+                                    <td>{{ member.Email }}</td>
+                                    <td>{{ member.JoinDate }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent members found.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('add_member') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>Add New Member
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Upcoming Classes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_classes %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Class</th>
+                                    <th>Trainer</th>
+                                    <th>Schedule</th>
+                                    <th>Room</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for class in upcoming_classes %}
+                                <tr>
+                                    <td>{{ class.ClassName }}</td>
+                                    <td>{{ class.TrainerName }}</td>
+                                    <td>{{ class.Schedule }}</td>
+                                    <td>{{ class.RoomNumber }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No upcoming classes found.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('add_class') }}" class="btn btn-info btn-sm">
+                    <i class="fas fa-plus me-1"></i>Add New Class
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row quick-actions">
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_member') }}" class="btn btn-outline-primary w-100 quick-action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Add Member</span>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_trainer') }}" class="btn btn-outline-success w-100 quick-action-btn">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Add Trainer</span>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_class') }}" class="btn btn-outline-primary w-100 quick-action-btn">
+                            <i class="fas fa-running"></i>
+                            <span>Add Class</span>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_equipment') }}" class="btn btn-outline-warning w-100 quick-action-btn">
+                            <i class="fas fa-tools"></i>
+                            <span>Add Equipment</span>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_session') }}" class="btn btn-outline-secondary w-100 quick-action-btn">
+                            <i class="fas fa-dumbbell"></i>
+                            <span>Add Session</span>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{{ url_for('add_promotion') }}" class="btn btn-outline-danger w-100 quick-action-btn">
+                            <i class="fas fa-percent"></i>
+                            <span>Add Promotion</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Add Member{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-plus"></i> Add New Member</h3>
+                </div>
+                <div class="card-body">
+                    <form id="memberForm" method="POST">
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="phone_number" name="phone_number">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-control" id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth *</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="membership_id" class="form-label">Membership Plan</label>
+                            <select class="form-control" id="membership_id" name="membership_id">
+                                <option value="">No Membership Plan</option>
+                                {% for plan in membership_plans %}
+                                <option value="{{ plan.MembershipID }}">{{ plan.PlanName }} - ${{ plan.Price }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('members') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="addBtn" class="btn btn-success">Add Member</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('addBtn');
+    
+    addBtn.addEventListener('click', function() {
+        // Get form data
+        const formData = new FormData();
+        formData.append('first_name', document.getElementById('first_name').value);
+        formData.append('last_name', document.getElementById('last_name').value);
+        formData.append('email', document.getElementById('email').value);
+        formData.append('phone_number', document.getElementById('phone_number').value);
+        formData.append('gender', document.getElementById('gender').value);
+        formData.append('date_of_birth', document.getElementById('date_of_birth').value);
+        formData.append('membership_id', document.getElementById('membership_id').value);
+        
+        // Show loading state
+        addBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        addBtn.disabled = true;
+        
+        // Submit via fetch
+        fetch('/members/add', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                // Success - redirect to members page
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                // Error occurred, reload page to show error message
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding member: ' + error.message);
+            addBtn.innerHTML = 'Add Member';
+            addBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

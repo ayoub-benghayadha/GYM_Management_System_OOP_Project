@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Trainer{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-tie"></i> Edit Trainer</h3>
+                </div>
+                <div class="card-body">
+                    <form id="trainerForm" method="POST">
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ trainer.FirstName }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ trainer.LastName }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ trainer.Email }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="phone_number" name="phone_number" value="{{ trainer.PhoneNumber or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="specialty" class="form-label">Specialty</label>
+                            <input type="text" class="form-control" id="specialty" name="specialty" value="{{ trainer.Specialty or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="trainer_type" class="form-label">Trainer Type *</label>
+                            <select class="form-control" id="trainer_type" name="trainer_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Personal" {% if trainer.TrainerType == 'Personal' %}selected{% endif %}>Personal</option>
+                                <option value="Group" {% if trainer.TrainerType == 'Group' %}selected{% endif %}>Group</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3" id="max_clients_div" {% if trainer.TrainerType != 'Personal' %}style="display: none;"{% endif %}>
+                            <label for="max_clients" class="form-label">Max Clients</label>
+                            <input type="number" class="form-control" id="max_clients" name="max_clients" value="{{ trainer.MaxClients or '' }}" min="1">
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('trainers') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="updateBtn" class="btn btn-success">Update Trainer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    const trainerType = document.getElementById('trainer_type');
+    const maxClientsDiv = document.getElementById('max_clients_div');
+    
+    // Show/hide max clients field based on trainer type
+    trainerType.addEventListener('change', function() {
+        if (this.value === 'Personal') {
+            maxClientsDiv.style.display = 'block';
+        } else {
+            maxClientsDiv.style.display = 'none';
+            document.getElementById('max_clients').value = '';
+        }
+    });
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('first_name', document.getElementById('first_name').value);
+        formData.append('last_name', document.getElementById('last_name').value);
+        formData.append('email', document.getElementById('email').value);
+        formData.append('phone_number', document.getElementById('phone_number').value);
+        formData.append('specialty', document.getElementById('specialty').value);
+        formData.append('trainer_type', document.getElementById('trainer_type').value);
+        formData.append('max_clients', document.getElementById('max_clients').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating trainer: ' + error.message);
+            updateBtn.innerHTML = 'Update Trainer';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Workout Session{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-dumbbell"></i> Edit Workout Session</h3>
+                </div>
+                <div class="card-body">
+                    <form id="sessionForm" method="POST">
+                        <div class="mb-3">
+                            <label for="member_id" class="form-label">Member *</label>
+                            <select class="form-control" id="member_id" name="member_id" required>
+                                <option value="">Select Member</option>
+                                {% for member in members %}
+                                <option value="{{ member.MemberID }}" {% if session.MemberID == member.MemberID %}selected{% endif %}>{{ member.FirstName }} {{ member.LastName }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="trainer_id" class="form-label">Trainer</label>
+                            <select class="form-control" id="trainer_id" name="trainer_id">
+                                <option value="">Solo Workout (No Trainer)</option>
+                                {% for trainer in trainers %}
+                                <option value="{{ trainer.TrainerID }}" {% if session.TrainerID == trainer.TrainerID %}selected{% endif %}>{{ trainer.FirstName }} {{ trainer.LastName }} ({{ trainer.TrainerType }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="session_date" class="form-label">Session Date</label>
+                            <input type="date" class="form-control" id="session_date" name="session_date" value="{{ session.SessionDate or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="duration" class="form-label">Duration (minutes) *</label>
+                            <input type="number" class="form-control" id="duration" name="duration" min="1" value="{{ session.Duration }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="session_type" class="form-label">Session Type</label>
+                            <select class="form-control" id="session_type" name="session_type">
+                                <option value="">Select Type</option>
+                                <option value="Personal Training" {% if session.SessionType == 'Personal Training' %}selected{% endif %}>Personal Training</option>
+                                <option value="Solo Workout" {% if session.SessionType == 'Solo Workout' %}selected{% endif %}>Solo Workout</option>
+                                <option value="Group Training" {% if session.SessionType == 'Group Training' %}selected{% endif %}>Group Training</option>
+                                <option value="Cardio" {% if session.SessionType == 'Cardio' %}selected{% endif %}>Cardio</option>
+                                <option value="Strength Training" {% if session.SessionType == 'Strength Training' %}selected{% endif %}>Strength Training</option>
+                                <option value="Flexibility" {% if session.SessionType == 'Flexibility' %}selected{% endif %}>Flexibility</option>
+                                <option value="Other" {% if session.SessionType == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="updateBtn" class="btn btn-success">Update Session</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('member_id', document.getElementById('member_id').value);
+        formData.append('trainer_id', document.getElementById('trainer_id').value);
+        formData.append('session_date', document.getElementById('session_date').value);
+        formData.append('duration', document.getElementById('duration').value);
+        formData.append('session_type', document.getElementById('session_type').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating session: ' + error.message);
+            updateBtn.innerHTML = 'Update Session';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

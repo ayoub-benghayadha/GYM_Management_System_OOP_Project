@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Member - Gym Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-user-edit me-2"></i>
+            Edit Member
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Member Information</h5>
+            </div>
+            <div class="card-body">
+                <form id="memberForm" method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                                   value="{{ member.FirstName }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                   value="{{ member.LastName }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if member.Gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if member.Gender == 'Female' %}selected{% endif %}>Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth *</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" 
+                                   value="{{ member.DateOfBirth }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                   value="{{ member.PhoneNumber or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ member.Email }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="membership_id" class="form-label">Membership Plan</label>
+                        <select class="form-select" id="membership_id" name="membership_id">
+                            <option value="">No Membership Plan</option>
+                            {% for plan in membership_plans %}
+                                <option value="{{ plan.MembershipID }}" 
+                                        {% if member.MembershipID == plan.MembershipID %}selected{% endif %}>
+                                    {{ plan.PlanName }} - ${{ plan.Price }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" id="updateBtn" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Update Member
+                        </button>
+                        <a href="{{ url_for('members') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Member Details</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Member ID:</strong> {{ member.MemberID }}</p>
+                <p><strong>Join Date:</strong> {{ member.JoinDate }}</p>
+                <p class="text-muted">
+                    <small>* Required fields</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('first_name', document.getElementById('first_name').value);
+        formData.append('last_name', document.getElementById('last_name').value);
+        formData.append('gender', document.getElementById('gender').value);
+        formData.append('date_of_birth', document.getElementById('date_of_birth').value);
+        formData.append('phone_number', document.getElementById('phone_number').value);
+        formData.append('email', document.getElementById('email').value);
+        formData.append('membership_id', document.getElementById('membership_id').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating member: ' + error.message);
+            updateBtn.innerHTML = '<i class="fas fa-save me-1"></i>Update Member';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

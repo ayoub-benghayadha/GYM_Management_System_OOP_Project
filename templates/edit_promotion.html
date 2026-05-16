@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Promotion{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tags"></i> Edit Promotion</h3>
+                </div>
+                <div class="card-body">
+                    <form id="promotionForm" method="POST">
+                        <div class="mb-3">
+                            <label for="promotion_name" class="form-label">Promotion Name *</label>
+                            <input type="text" class="form-control" id="promotion_name" name="promotion_name" value="{{ promotion.PromotionName }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Discount Type *</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="discount_percentage" class="form-label">Percentage Discount (%)</label>
+                                    <input type="number" class="form-control" id="discount_percentage" name="discount_percentage" 
+                                           min="0" max="100" step="0.01" placeholder="e.g., 20" 
+                                           value="{{ promotion.DiscountPercentage or '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="fixed_discount" class="form-label">Fixed Discount ($)</label>
+                                    <input type="number" class="form-control" id="fixed_discount" name="fixed_discount" 
+                                           min="0" step="0.01" placeholder="e.g., 50.00"
+                                           value="{{ promotion.FixedDiscount or '' }}">
+                                </div>
+                            </div>
+                            <small class="text-muted">Choose either percentage OR fixed discount, not both</small>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" value="{{ promotion.StartDate or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">End Date *</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" value="{{ promotion.EndDate }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="is_active" class="form-label">Status</label>
+                            <select class="form-control" id="is_active" name="is_active">
+                                <option value="Y" {% if promotion.IsActive == 'Y' %}selected{% endif %}>Active</option>
+                                <option value="N" {% if promotion.IsActive == 'N' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('promotions') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" id="updateBtn" class="btn btn-success">Update Promotion</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateBtn');
+    const discountPercentage = document.getElementById('discount_percentage');
+    const fixedDiscount = document.getElementById('fixed_discount');
+    
+    // Clear the other field when one is filled
+    discountPercentage.addEventListener('input', function() {
+        if (this.value) {
+            fixedDiscount.value = '';
+        }
+    });
+    
+    fixedDiscount.addEventListener('input', function() {
+        if (this.value) {
+            discountPercentage.value = '';
+        }
+    });
+    
+    updateBtn.addEventListener('click', function() {
+        const formData = new FormData();
+        formData.append('promotion_name', document.getElementById('promotion_name').value);
+        formData.append('discount_percentage', document.getElementById('discount_percentage').value);
+        formData.append('fixed_discount', document.getElementById('fixed_discount').value);
+        formData.append('start_date', document.getElementById('start_date').value);
+        formData.append('end_date', document.getElementById('end_date').value);
+        formData.append('is_active', document.getElementById('is_active').value);
+        
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        updateBtn.disabled = true;
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text();
+            }
+        })
+        .then(html => {
+            if (html) {
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating promotion: ' + error.message);
+            updateBtn.innerHTML = 'Update Promotion';
+            updateBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

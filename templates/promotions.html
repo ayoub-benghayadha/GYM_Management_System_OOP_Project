@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Promotions{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tags"></i> Promotions</h2>
+                <a href="{{ url_for('add_promotion') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Promotion
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Discount</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for promotion in promotions %}
+                                <tr>
+                                    <td>{{ promotion.PromotionID }}</td>
+                                    <td>{{ promotion.PromotionName }}</td>
+                                    <td>
+                                        {% if promotion.DiscountPercentage %}
+                                            {{ promotion.DiscountPercentage }}%
+                                        {% else %}
+                                            ${{ promotion.FixedDiscount }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ promotion.StartDate or '-' }}</td>
+                                    <td>{{ promotion.EndDate }}</td>
+                                    <td>
+                                        {% if promotion.IsActive == 'Y' %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                    onclick="editPromotion({{ promotion.PromotionID }})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="deletePromotion({{ promotion.PromotionID }}, '{{ promotion.PromotionName }}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No promotions found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editPromotion(promotionId) {
+    window.location.href = `/promotions/edit/${promotionId}`;
+}
+
+function deletePromotion(promotionId, promotionName) {
+    if (confirm(`Are you sure you want to delete the promotion "${promotionName}"?`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/promotions/delete/${promotionId}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
